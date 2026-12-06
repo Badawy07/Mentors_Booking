@@ -1,0 +1,43 @@
+{
+  "name": "mentors-booking",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "backend",
+    "frontend/*",
+    "shared"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node infrastructure/dev/dev.mjs",
+    "build": "npm run build --workspaces --if-present",
+    "lint": "npm run typecheck",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run --config tests/vitest.config.ts",
+    "test:e2e": "playwright test --config tests/playwright.config.ts",
+    "db:generate": "node database/generate.mjs",
+    "db:migrate": "node --env-file-if-exists=.env database/migrate.mjs",
+    "db:seed": "node --env-file-if-exists=.env --import tsx database/seeds/seed.ts",
+    "backup": "bash infrastructure/maintenance/backup.sh",
+    "dev:configure": "node infrastructure/maintenance/dev-configure.mjs",
+    "dev:identity-key": "npm run dev:configure"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.8",
+    "@prisma/client": "7.8",
+    "@prisma/driver-adapter-utils": "^7.8.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@prisma/internals": "7.8",
+    "@prisma/schema-engine-wasm": "^7.8.0-6.3c6e192761c0362d496ed980de936e2f3cebcd3a",
+    "@types/node": "^26.6.11",
+    "@types/supertest": "^7.2.1",
+    "prisma": "7.8",
+    "supertest": "^7.3.2",
+    "tsx": "^4.23.15",
+    "vitest": "^5.1.2"
+  }
+}

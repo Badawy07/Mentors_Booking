@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.next/
+dist/
+*.tsbuildinfo
+test-results/
+playwright-report/
+backups/
+.prisma/
+next-env.d.ts

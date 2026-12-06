@@ -1,0 +1,37 @@
+name: Checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: cp .env.example .env
+      - run: npm run dev:configure
+      - run: docker compose up -d --wait
+      - run: npm run db:generate && npm run db:migrate && npm run db:seed
+      - run: npm run typecheck && npm test && npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          npm run dev > /tmp/mentors-dev.log 2>&1 &
+          for attempt in {1..90}; do
+            if curl -fsS http://127.0.0.1:4000/api/health; then break; fi
+            sleep 2
+          done
+          npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-previews
+          path: |
+            previews/
+            test-results/
+            /tmp/mentors-dev.log

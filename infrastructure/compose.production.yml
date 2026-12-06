@@ -1,0 +1,68 @@
+x-app: &app
+  image: mentors-booking:app
+  build:
+    context: ..
+    dockerfile: infrastructure/Dockerfile
+    target: application
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: mentors
+      POSTGRES_USER: mentors
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes: [postgres:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mentors"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  redis:
+    image: redis:7-alpine
+  migrations:
+    <<: *app
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL}
+    command: ["npm", "run", "db:migrate"]
+    depends_on:
+      postgres: {condition: service_healthy}
+  api:
+    <<: *app
+    environment:
+      NODE_ENV: production
+      DEMO_MODE: "false"
+      IDENTITY_ENCRYPTION_KEY: ${IDENTITY_ENCRYPTION_KEY:-}
+      IDENTITY_RETENTION_DAYS: ${IDENTITY_RETENTION_DAYS:-30}
+      API_BIND: 0.0.0.0
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL}
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      migrations: {condition: service_completed_successfully}
+      redis: {condition: service_started}
+  customer:
+    <<: *app
+    environment:
+      API_ORIGIN: http://api:4000
+    command: ["node", "node_modules/next/dist/bin/next", "start", "frontend/customer", "-H", "0.0.0.0"]
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: [api]
+  owner:
+    image: mentors-booking:dashboard
+    build:
+      context: ..
+      dockerfile: infrastructure/Dockerfile
+      target: dashboard
+    environment: {DASHBOARD: owner}
+    ports: ["127.0.0.1:5173:80"]
+    depends_on: [api]
+  admin:
+    image: mentors-booking:dashboard
+    build:
+      context: ..
+      dockerfile: infrastructure/Dockerfile
+      target: dashboard
+    environment: {DASHBOARD: admin}
+    ports: ["127.0.0.1:5174:80"]
+    depends_on: [api]
+volumes:
+  postgres:

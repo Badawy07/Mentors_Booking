@@ -1,0 +1,288 @@
+generator client {
+  provider = "prisma-client-js"
+  engineType = "client"
+  output = "../../node_modules/.prisma/client"
+}
+datasource db {
+  provider = "postgresql"
+}
+enum Role {
+  CUSTOMER
+  OWNER
+  ADMIN
+}
+enum ListingStatus {
+  DRAFT
+  REVIEW
+  PUBLISHED
+  REJECTED
+}
+enum BookingStatus {
+  PENDING
+  REJECTED
+  AWAITING_PAYMENT
+  CONFIRMED
+  CHECKED_IN
+  CHECKED_OUT
+  COMPLETED
+  CANCELLED
+  EXPIRED
+}
+model User {
+  id            String @id @default(cuid())
+  email         String @unique
+  name          String
+  password      String
+  role          Role   @default(CUSTOMER)
+  phone         String?
+  verified     Boolean @default(false)
+  sessions     Session[]
+  properties   Property[]
+  bookings     Booking[]
+  favorites    Favorite[]
+  notices      Notification[]
+  bookingEvents BookingEvent[]
+  tickets       SupportTicket[]
+  media MediaAsset[]
+  identityReview IdentityReview?
+  createdAt    DateTime @default(now())
+}
+model Session {
+  tokenHash String @id
+  userId    String
+  expiresAt DateTime
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+}
+model Destination {
+  id        String @id
+  name      String
+  nameAr    String
+  image     String
+  compounds Compound[]
+  experiences Experience[]
+}
+model Compound {
+  id            String @id
+  name          String
+  nameAr        String
+  destinationId String
+  destination   Destination @relation(fields: [destinationId], references: [id])
+  properties    Property[]
+}
+model Property {
+  id          String @id @default(cuid())
+  ownerId     String
+  owner       User @relation(fields: [ownerId], references: [id])
+  compoundId  String
+  compound    Compound @relation(fields: [compoundId], references: [id])
+  name        String
+  nameAr      String
+  description String
+  descriptionAr String
+  type        String
+  condition   String @default("Any group")
+  capacity    Int
+  bedrooms    Int
+  bathrooms   Int
+  nightly     Int
+  image       String
+  amenities   String[]
+  gallery     String[] @default([])
+  status      ListingStatus @default(DRAFT)
+  verified    Boolean @default(false)
+  cancellationPolicy String @default("MODERATE")
+  demo        Boolean @default(false)
+  location    Unsupported("geography(Point,4326)")?
+  bookings    Booking[]
+  blackouts   Blackout[]
+  favorites   Favorite[]
+  reviews     Review[]
+  createdAt   DateTime @default(now())
+
+  @@index([compoundId, status, nightly])
+  @@index([image,status])
+  @@index([gallery],type: Gin)
+  @@index([ownerId])
+}
+model Blackout {
+  id         String @id @default(cuid())
+  propertyId String
+  property   Property @relation(fields: [propertyId], references: [id])
+  checkIn    DateTime @db.Date
+  checkOut   DateTime @db.Date
+
+  @@index([propertyId, checkIn, checkOut])
+}
+model Favorite {
+  userId     String
+  propertyId String
+  user       User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  @@id([userId, propertyId])
+}
+model Booking {
+  id         String @id @default(cuid())
+  customerId String
+  customer   User @relation(fields: [customerId], references: [id])
+  propertyId String
+  property   Property @relation(fields: [propertyId], references: [id])
+  requestKey String
+  checkIn    DateTime @db.Date
+  checkOut   DateTime @db.Date
+  guests     Int
+  status     BookingStatus @default(PENDING)
+  nightly    Int
+  total      Int
+  deposit    Int
+  commission Int
+  deadline   DateTime
+  createdAt  DateTime @default(now())
+  payments   Payment[]
+  review     Review?
+  itinerary  Json?
+  checkedInAt DateTime?
+  cancellationPolicy String @default("MODERATE")
+  events BookingEvent[]
+  @@unique([customerId, requestKey])
+  @@index([propertyId, checkIn, checkOut])
+  @@index([status, deadline])
+}
+model Payment {
+  id         String @id @default(cuid())
+  bookingId  String @unique
+  booking    Booking @relation(fields: [bookingId], references: [id])
+  provider   String
+  state      String
+  amount     Int
+  entries    Ledger[]
+  refund     Refund?
+  payout SandboxPayout?
+  createdAt  DateTime @default(now())
+}
+model Ledger {
+  id        String @id @default(cuid())
+  paymentId String
+  payment   Payment @relation(fields: [paymentId], references: [id])
+  account   String
+  amount    Int
+  createdAt DateTime @default(now())
+  @@unique([paymentId, account])
+}
+model Notification {
+  id        String @id @default(cuid())
+  userId    String
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  message   String
+  messageAr String
+  readAt    DateTime?
+  deliveries DevelopmentDelivery[]
+  createdAt DateTime @default(now())
+  @@index([userId, createdAt])
+}
+model Experience {
+  id            String @id
+  destinationId String
+  destination   Destination @relation(fields: [destinationId], references: [id])
+  kind          String
+  name          String
+  nameAr        String
+  price         Int
+  image         String
+}
+model Review {
+  id         String @id @default(cuid())
+  propertyId String
+  property   Property @relation(fields: [propertyId], references: [id])
+  bookingId  String? @unique
+  booking    Booking? @relation(fields: [bookingId], references: [id])
+  name       String
+  stars      Int
+  comment    String
+}
+
+model PlatformSettings {
+  id                   String @id @default("marketplace")
+  ownerApprovalHours   Int    @default(24)
+  paymentHoldHours     Int    @default(12)
+  budgetTolerance      Int    @default(10)
+}
+
+model Refund {
+  id        String @id @default(cuid())
+  paymentId String @unique
+  payment   Payment @relation(fields: [paymentId], references: [id])
+  amount    Int
+  state     String
+  createdAt DateTime @default(now())
+}
+model BookingEvent {
+  id         String @id @default(cuid())
+  bookingId  String
+  booking    Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  actorId    String
+  actor      User @relation(fields: [actorId], references: [id])
+  status     BookingStatus
+  reason     String?
+  createdAt  DateTime @default(now())
+  @@index([bookingId, createdAt])
+}
+
+model SupportTicket {
+  id          String @id @default(cuid())
+  requesterId String
+  requester   User @relation(fields: [requesterId], references: [id])
+  subject     String
+  description String
+  resolution  String?
+  resolvedAt  DateTime?
+  createdAt   DateTime @default(now())
+  @@index([requesterId, createdAt])
+}
+
+model MediaAsset {
+  id        String @id @default(uuid())
+  ownerId   String
+  owner     User @relation(fields:[ownerId],references:[id],onDelete:Cascade)
+  content   Bytes
+  createdAt DateTime @default(now())
+  @@index([ownerId])
+}
+
+model IdentityReview {
+  userId       String @id
+  user         User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  legalName    String
+  identity     Bytes?
+  authorization Bytes?
+  status       String
+  note         String?
+  updatedAt    DateTime @updatedAt
+  @@index([status,updatedAt])
+}
+
+model IdentityAudit {
+  id        String @id @default(cuid())
+  subjectId String
+  actorId   String
+  action    String
+  createdAt DateTime @default(now())
+  @@index([subjectId,createdAt])
+}
+
+model SandboxPayout {
+  paymentId String @id
+  payment   Payment @relation(fields:[paymentId],references:[id],onDelete:Cascade)
+  amount    Int
+  actorId   String
+  createdAt DateTime @default(now())
+}
+
+model DevelopmentDelivery {
+  notificationId String
+  notification   Notification @relation(fields:[notificationId],references:[id],onDelete:Cascade)
+  channel        String
+  capturedAt     DateTime @default(now())
+  @@id([notificationId,channel])
+}

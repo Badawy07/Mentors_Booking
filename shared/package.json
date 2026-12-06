@@ -1,0 +1,22 @@
+{
+  "name": "@mentors/shared",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./client": "./client.ts",
+    "./dashboard": "./dashboard.tsx",
+    "./operations": "./operations.tsx",
+    "./support-panel": "./support-panel.tsx",
+    "./vite-dashboard": "./vite-dashboard.ts"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.108.4",
+    "lucide-react": "^1.87.0",
+    "react": "^19.3.1",
+    "react-router-dom": "^7.18.7",
+    "socket.io-client": "^4.8.4"
+  },
+  "devDependencies": {
+    "vite": "^8.4.1"
+  }
+}

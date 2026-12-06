@@ -1,0 +1,23 @@
+{
+  "name": "@mentors/admin",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node ../../infrastructure/dev/service.mjs admin",
+    "build": "node ../../infrastructure/dev/service.mjs admin build",
+    "typecheck": "tsc --noEmit",
+    "start": "node ../../infrastructure/dev/service.mjs admin start"
+  },
+  "dependencies": {
+    "@mentors/shared": "*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.1"
+  }
+}

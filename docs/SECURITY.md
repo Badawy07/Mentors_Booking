@@ -1,0 +1,7 @@
+# Security
+
+Passwords use salted scrypt. Session cookies are HTTP-only and SameSite Lax with Secure enabled in production. Session tokens are stored as hashes and revoked at logout. The API requires JSON writes and rejects cross-site browser writes. Public registration is constrained to customer and owner roles. Resource actions check role and ownership. Requests are schema validated and rate limited. Reviews reject common contact-information patterns. The application encrypts identity documents and does not store external provider credentials in application records.
+
+Local identity approvals require an administrator decision. Automated authenticity checks, administrator MFA, wider administrative audit logging, stronger moderation, compliance review and deployment hardening remain open. Apply TLS and configure trusted reverse-proxy behavior before internet traffic. Review all request limits with the final proxy topology.
+
+Listing and identity images must decode as a single JPEG, PNG or WebP under the input limits. The server re-encodes the image to WebP and strips source metadata. Listing images have owner/admin visibility before publication. Identity images are held as AES-256-GCM ciphertext with context-bound authentication and separate role checks. The API records access and decision events, clears files upon decision, and purges stale pending documents after the configurable retention interval. Old database backups may still contain encrypted files. Production operations need a key rotation and backup retention plan.
