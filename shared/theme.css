@@ -1,0 +1,73 @@
+@import '@fontsource/plus-jakarta-sans/latin-400.css';
+@import '@fontsource/plus-jakarta-sans/latin-600.css';
+@import '@fontsource/plus-jakarta-sans/latin-800.css';
+@import '@fontsource/cairo/arabic-400.css';
+@import '@fontsource/cairo/arabic-700.css';
+
+:root {
+  --deep-ocean: #073b4c;
+  --ocean-blue: #0077b6;
+  --turquoise: #00b4d8;
+  --light-aqua: #caf0f8;
+  --coastal-sand: #f4e9d8;
+  --pearl-white: #f8fafc;
+
+  --color-ink: var(--deep-ocean);
+  --color-muted: #435c69;
+  --color-link: #005c8b;
+  --color-primary: #00689e;
+  --color-hover: #00547f;
+  --color-pressed: #00436b;
+  --color-focus: #005c8b;
+  --color-line: #d5e4eb;
+  --color-input-line: #637f8e;
+  --color-surface: #fff;
+  --color-surface-soft: #eef6fa;
+  --color-glass: rgb(248 250 252 / .92);
+  --color-glass-border: rgb(255 255 255 / .8);
+  --color-scrim: rgb(7 38 52 / .66);
+
+  --font-latin: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-arabic: Cairo, system-ui, sans-serif;
+  --font-body: var(--font-latin);
+  --text-small: .8125rem;
+  --text-body: 1rem;
+  --text-title: clamp(1.75rem, 3vw, 2.625rem);
+  --weight-medium: 600;
+  --weight-bold: 800;
+  --leading-body: 1.55;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-gutter: clamp(14px, 3vw, 32px);
+  --radius-control: 10px;
+  --radius-card: 16px;
+  --radius-panel: 22px;
+  --radius-pill: 999px;
+  --shadow-card: 0 4px 16px rgb(7 59 76 / .09);
+  --shadow-float: 0 12px 30px rgb(7 59 76 / .15);
+  --shadow-modal: 0 24px 64px rgb(7 38 52 / .25);
+  --motion-control: 160ms ease;
+  --blur-glass: 5px;
+
+  --image-ocean-house: url('/images/ocean-house.webp');
+  --image-ocean-shore: url('/images/ocean-shore.webp');
+  --image-login: var(--image-ocean-house);
+}
+
+[dir='rtl'] { --font-body: var(--font-arabic); }
+
+@media (max-width: 700px) {
+  :root {
+    --image-ocean-house: url('/images/ocean-house-mobile.webp');
+    --image-ocean-shore: url('/images/ocean-shore-mobile.webp');
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion-control: 0ms; }
+}

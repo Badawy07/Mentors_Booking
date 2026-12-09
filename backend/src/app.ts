@@ -11,10 +11,11 @@ import { catalog } from './modules/catalog.js';
 import { bookings } from './modules/booking.js';
 import { management } from './modules/management.js';
 import { places } from './modules/places.js';
-import { imageTypes, media } from './modules/assets.js';
+import { imageTypes, media, videoTypes } from './modules/assets.js';
 import { verification } from './modules/verification.js';
 import { operations } from './modules/operations.js';
 import { support } from './modules/support.js';
+import { homepage } from './modules/homepage.js';
 
 export const app = express();
 app.disable('x-powered-by');
@@ -24,7 +25,8 @@ app.use('/api',(req,res,next) => {
   try {
     if (!['GET','HEAD','OPTIONS'].includes(req.method)) {
       assert(req.get('sec-fetch-site') !== 'cross-site',403,'Cross-site writes are blocked');
-      if (req.method !== 'DELETE') assert(req.is('application/json') || (req.path.replace(/\/$/,'')==='/media' && req.is(imageTypes)),415,'Unsupported request body');
+      const path=req.path.replace(/\/$/,'');
+      if (req.method !== 'DELETE') assert(req.is('application/json') || (['/media','/media/homepage'].includes(path) && req.is(imageTypes)) || (path==='/media/video' && req.is(videoTypes)),415,'Unsupported request body');
     }
     if (req.path !== '/health') res.set('Cache-Control','no-store');
     next();
@@ -32,6 +34,7 @@ app.use('/api',(req,res,next) => {
 });
 app.use('/api/media', media);
 app.post('/api/verification/me', async (req,_res,next)=>{await actor(req);next();},express.json({limit:'14mb'}));
+app.post('/api/verification/host/me', async (req,_res,next)=>{await actor(req,'CUSTOMER');next();},express.json({limit:'7mb'}));
 app.use('/api/verification', express.json({limit:'48kb'}), verification);
 app.use('/api',express.json({limit:'48kb'}));
 app.get('/api/health',async (_req,res) => {
@@ -43,6 +46,7 @@ app.use('/api',catalog);
 app.use('/api/bookings',bookings);
 app.use('/api',management);
 app.use('/api/admin',places);
+app.use('/api',homepage);
 app.use('/api/support',support);
 app.use('/api',operations);
 app.get('/api/notifications',async (req,res) => {
@@ -52,6 +56,11 @@ app.get('/api/notifications',async (req,res) => {
 app.post('/api/notifications/read',async (req,res) => {
   const user=await actor(req);
   await db.notification.updateMany({where:{userId:user.id,readAt:null},data:{readAt:new Date()}});
+  res.json({ok:true});
+});
+app.post('/api/notifications/:id/read',async (req,res)=>{
+  const user=await actor(req);
+  await db.notification.updateMany({where:{id:req.params.id,userId:user.id,readAt:null},data:{readAt:new Date()}});
   res.json({ok:true});
 });
 const paths: Record<string,object> = {};

@@ -14,6 +14,7 @@ COPY --chown=node:node . .
 RUN npm run db:generate && API_ORIGIN=http://api:4000 npm run build
 FROM build AS application
 ENV NODE_ENV=production DEMO_MODE=false API_BIND=0.0.0.0
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
 USER node
 CMD ["node", "backend/dist/server.js"]
 FROM nginx:alpine AS dashboard

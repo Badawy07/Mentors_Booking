@@ -20,6 +20,7 @@
     "db:generate": "node database/generate.mjs",
     "db:migrate": "node --env-file-if-exists=.env database/migrate.mjs",
     "db:seed": "node --env-file-if-exists=.env --import tsx database/seeds/seed.ts",
+    "accounts:password": "node --env-file-if-exists=.env --import tsx infrastructure/maintenance/account-password.ts",
     "backup": "bash infrastructure/maintenance/backup.sh",
     "dev:configure": "node infrastructure/maintenance/dev-configure.mjs",
     "dev:identity-key": "npm run dev:configure"

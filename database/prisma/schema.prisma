@@ -16,6 +16,9 @@ enum ListingStatus {
   REVIEW
   PUBLISHED
   REJECTED
+  ARCHIVED
+  SUSPENDED
+  UNPUBLISHED
 }
 enum BookingStatus {
   PENDING
@@ -36,6 +39,8 @@ model User {
   role          Role   @default(CUSTOMER)
   phone         String?
   verified     Boolean @default(false)
+  suspendedAt  DateTime?
+  deletedAt    DateTime?
   sessions     Session[]
   properties   Property[]
   bookings     Booking[]
@@ -45,23 +50,59 @@ model User {
   tickets       SupportTicket[]
   media MediaAsset[]
   identityReview IdentityReview?
+  hostApplication HostApplication?
+  listingProgress ListingProgress?
   createdAt    DateTime @default(now())
 }
 model Session {
   tokenHash String @id
   userId    String
   expiresAt DateTime
+  mode      Role?
+  handoff   Boolean @default(false)
   user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([expiresAt])
+}
+model HostApplication {
+  userId String @id
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  status String
+  authorization Bytes?
+  note String?
+  updatedAt DateTime @updatedAt
+  @@index([status,updatedAt])
 }
 model Destination {
   id        String @id
   name      String
   nameAr    String
   image     String
+  enabled   Boolean @default(true)
+  description String @default("")
+  descriptionAr String @default("")
   compounds Compound[]
   experiences Experience[]
+}
+model HomepageContent {
+  id String @id
+  headline String
+  headlineAr String
+  description String
+  descriptionAr String
+  image String
+  sections Json?
+  updatedAt DateTime @updatedAt
+}
+model AdminAudit {
+  id String @id @default(cuid())
+  actorId String
+  action String
+  resourceId String
+  reason String?
+  details Json?
+  createdAt DateTime @default(now())
+  @@index([resourceId, createdAt])
 }
 model Compound {
   id            String @id
@@ -87,9 +128,14 @@ model Property {
   bedrooms    Int
   bathrooms   Int
   nightly     Int
+  minNights   Int @default(1)
+  maxNights   Int @default(30)
   image       String
   amenities   String[]
   gallery     String[] @default([])
+  video       String?
+  creationKey String?
+  sizeSqm     Int?
   status      ListingStatus @default(DRAFT)
   verified    Boolean @default(false)
   cancellationPolicy String @default("MODERATE")
@@ -105,6 +151,7 @@ model Property {
   @@index([image,status])
   @@index([gallery],type: Gin)
   @@index([ownerId])
+  @@unique([ownerId, creationKey])
 }
 model Blackout {
   id         String @id @default(cuid())
@@ -176,6 +223,9 @@ model Notification {
   user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
   message   String
   messageAr String
+  category  String @default("INFO")
+  bookingId String?
+  propertyId String?
   readAt    DateTime?
   deliveries DevelopmentDelivery[]
   createdAt DateTime @default(now())
@@ -200,6 +250,7 @@ model Review {
   name       String
   stars      Int
   comment    String
+  removedAt  DateTime?
 }
 
 model PlatformSettings {
@@ -234,6 +285,7 @@ model SupportTicket {
   requesterId String
   requester   User @relation(fields: [requesterId], references: [id])
   subject     String
+  propertyId  String?
   description String
   resolution  String?
   resolvedAt  DateTime?
@@ -246,8 +298,20 @@ model MediaAsset {
   ownerId   String
   owner     User @relation(fields:[ownerId],references:[id],onDelete:Cascade)
   content   Bytes
+  mimeType  String @default("image/webp")
   createdAt DateTime @default(now())
   @@index([ownerId])
+}
+model ListingProgress {
+  ownerId String @id
+  owner User @relation(fields:[ownerId],references:[id],onDelete:Cascade)
+  key String
+  propertyId String?
+  step Int
+  values Json
+  photos String[]
+  video String?
+  updatedAt DateTime @updatedAt
 }
 
 model IdentityReview {

@@ -4,11 +4,11 @@ import { api, money, type Destination, type Experience } from './client';
 
 const photographs=['/images/north.webp','/images/sokhna.webp','/images/dine.webp','/images/sail.webp'];
 type Kind='destinations'|'compounds'|'experiences';
-type RecordData={id:string;name:string;nameAr:string;image?:string;price?:number;kind?:string;destinationId?:string};
+type RecordData={id:string;name:string;nameAr:string;image?:string;price?:number;kind?:string;destinationId?:string;enabled?:boolean;description?:string;descriptionAr?:string};
 export default function PlacesPanel({ar}:{ar:boolean}) {
   const [kind,setKind]=useState<Kind>('destinations'),[editing,setEditing]=useState<RecordData|null>(null),[busy,setBusy]=useState(false),[feedback,setFeedback]=useState('');
   const client=useQueryClient();
-  const {data:destinations=[]}=useQuery({queryKey:['/destinations'],queryFn:()=>api<Destination[]>('/destinations')});
+  const {data:destinations=[]}=useQuery({queryKey:['/admin/destinations'],queryFn:()=>api<Destination[]>('/admin/destinations')});
   const {data:experiences=[]}=useQuery({queryKey:['/experiences'],queryFn:()=>api<Experience[]>('/experiences'),enabled:kind==='experiences'});
   const rows:RecordData[]=kind==='destinations'?destinations:kind==='compounds'?destinations.flatMap(d=>d.compounds):experiences;
   const t=(en:string,arabic:string)=>ar?arabic:en;
@@ -18,7 +18,9 @@ export default function PlacesPanel({ar}:{ar:boolean}) {
     setBusy(true);setFeedback('');
     try {
       const {id,price,...values}=Object.fromEntries(new FormData(e.currentTarget));
-      await api('/admin/'+kind+'/'+id,'PUT',kind==='experiences'?{...values,price:Math.round(Number(price)*100)}:values);
+      const data=kind==='experiences'?{...values,price:Math.round(Number(price)*100)}:
+        kind==='destinations'?{...values,enabled:values.enabled==='on'}:values;
+      await api('/admin/'+kind+'/'+id,'PUT',data);
       await client.invalidateQueries();
       setEditing(null);setFeedback(t('Saved','تم الحفظ'));
     } catch(error) {setFeedback(error instanceof Error?error.message:'Update failed');}
@@ -32,6 +34,11 @@ export default function PlacesPanel({ar}:{ar:boolean}) {
       <label>{t('URL identifier','معرّف الرابط')}<input name="id" pattern="[a-z0-9]+(-[a-z0-9]+)*" defaultValue={editing.id} readOnly={!!editing.id} required/></label>
       <label>{t('Name (English)','الاسم (الإنجليزية)')}<input name="name" defaultValue={editing.name} required/></label>
       <label>{t('Name (Arabic)','الاسم (العربية)')}<input name="nameAr" defaultValue={editing.nameAr} required/></label>
+      {kind==='destinations'&&<>
+        <label>{t('Description (English)','الوصف (الإنجليزية)')}<textarea name="description" maxLength={600} defaultValue={editing.description}/></label>
+        <label>{t('Description (Arabic)','الوصف (العربية)')}<textarea name="descriptionAr" maxLength={600} defaultValue={editing.descriptionAr}/></label>
+        <label>{t('Available in the marketplace','متاحة في المنصة')}<input name="enabled" type="checkbox" defaultChecked={editing.enabled??true}/></label>
+      </>}
       {kind!=='destinations'&&<label>{t('Destination','الوجهة')}<select name="destinationId" defaultValue={editing.destinationId} required>{destinations.map(d=><option key={d.id} value={d.id}>{ar?d.nameAr:d.name}</option>)}</select></label>}
       {kind==='experiences'&&<>
         <label>{t('Category','الفئة')}<select name="kind" defaultValue={editing.kind}><option value="restaurant">{t('Restaurant','مطعم')}</option><option value="activity">{t('Activity','نشاط')}</option><option value="event">{t('Event','فعالية')}</option></select></label>

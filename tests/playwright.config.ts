@@ -1,3 +1,4 @@
+///<reference types="node" />
 import { existsSync } from 'node:fs';
 import { defineConfig } from '@playwright/test';
 if(existsSync('.env'))process.loadEnvFile();

@@ -11,7 +11,9 @@ export function assert(ok: unknown, status: number, message: string): asserts ok
 }
 export const demo = () => process.env.DEMO_MODE === 'true' && process.env.NODE_ENV !== 'production';
 export const publicUser = { id: true, name: true, email: true, role: true, verified: true } as const;
-export const propertyInclude = { compound: { include: { destination: true } }, reviews: { take: 12 } } as const;
+export const activeAccount = { suspendedAt:null,deletedAt:null } as const;
+export const publicListing = { status:'PUBLISHED',owner:activeAccount,compound:{destination:{enabled:true}} } as const;
+export const propertyInclude = { compound: { include: { destination: true } }, reviews: { where:{removedAt:null},take:12 } } as const;
 export const dayMs = 86_400_000;
 export const dateRange = z.object({checkIn: z.iso.date(), checkOut: z.iso.date()})
   .refine(d => d.checkOut > d.checkIn, 'Check-out must follow check-in')

@@ -42,6 +42,16 @@ npm run dev
 
 `npm run dev` builds the customer app before starting it. Restart it after customer code changes, or use `CUSTOMER_HMR=true npm run dev` where Next.js hot reload is available. The two Vite workspaces reload during development.
 
+## Reset an account password
+
+From an interactive terminal in the project root, set `DATABASE_URL` in the environment or root `.env` to the database that holds the account. Run the command with the existing account's email.
+
+```sh
+npm run accounts:password -- --email admin@mentors.test
+```
+
+Enter a password of 12–128 characters and enter it again to confirm. Both entries are hidden. Press Ctrl+C to cancel at either prompt. After a successful reset, the account must sign in again with the new password.
+
 ## Start services independently
 
 Install the npm workspace from the project root and initialize PostgreSQL and Redis as shown above. Then run each service in a separate terminal from the project root.
@@ -72,3 +82,6 @@ npm run backup
 Set `CHROMIUM_PATH` for an existing compatible Chromium binary. Run browser tests against disposable development data. They create a published test listing and a paid sandbox booking. See [testing](docs/TESTING.md) and the [preview index](previews/README.md).
 
 See [progress](PROGRESS.md) for implemented features and outstanding requirements, [architecture](docs/ARCHITECTURE.md) for boundaries, and the [production checklist](docs/PRODUCTION_CHECKLIST.md) for launch prerequisites.
+## Platform upgrade
+
+See [the platform upgrade report](docs/platform-upgrade.md) for the latest database migration, API changes, local commands, and open scope.

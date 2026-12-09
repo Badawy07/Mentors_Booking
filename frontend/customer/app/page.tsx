@@ -1,5 +1,5 @@
 import Marketplace from './marketplace';
-import type { Destination, Property, Experience } from '@mentors/shared/client';
+import type { Destination, Property, Experience, HomepageContent } from '@mentors/shared/client';
 export const dynamic='force-dynamic';
 async function get<T>(path:string,fallback:T) {
   try{
@@ -8,10 +8,11 @@ async function get<T>(path:string,fallback:T) {
   }catch{return fallback;}
 }
 export default async function Home() {
-  const [destinations,listings,experiences] = await Promise.all([
+  const [destinations,listings,experiences,homepage] = await Promise.all([
     get<Destination[]>('destinations',[]),
     get<{properties:Property[]}>('properties',{properties:[]}),
-    get<Experience[]>('experiences',[])
+    get<Experience[]>('experiences',[]),
+    get<HomepageContent|null>('homepage',null)
   ]);
-  return <Marketplace initial={{ownerUrl:process.env.OWNER_PUBLIC_URL??'http://localhost:5173',demo:process.env.DEMO_MODE==='true',destinations,properties:listings.properties,experiences}}/>;
+  return <Marketplace initial={{ownerUrl:process.env.OWNER_PUBLIC_URL??'http://localhost:5173',demo:process.env.DEMO_MODE==='true',destinations,properties:listings.properties,experiences,homepage}}/>;
 }
